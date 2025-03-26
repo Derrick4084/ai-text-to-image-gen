@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Moderator for Generative AI Content</title>
+    <style>
+        body {
+            font-family: Amazon Ember, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+            overflow: hidden;
+        }
+        #apiForm, #response {
+            background: #fff;
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        #apiForm label, #response label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        #apiForm input[type="text"], #apiForm textarea, #response textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+        }
+        #apiForm button {
+            padding: 10px 20px;
+            background: #009578;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #outputImage {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            margin-top: 20px;
+            text-align: center;
+        }
+        h2, h5 {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Moderator for Generative AI Content</h2>
+        <div id="apiForm">
+            <label for="apiGatewayUrl">API Gateway URL:</label>
+            <input type="text" id="apiGatewayUrl">
+            <label for="content">Text:</label>
+            <textarea id="content" rows="4"></textarea>
+            <button onclick="checkToxicContent()">Check Toxicity</button>
+            <button onclick="callApi()">Check Moderation</button>
+            <button onclick="moderateContent()">Safe Image Generation</button>
+        </div>
+        <div id="response">
+            <label>Output:</label>
+            <p id="statusMsg">Waiting for input...</p> <!-- Status message paragraph -->
+            <!--<p id="timer">00:00</p>-->
+            <img id="outputImage" alt="Generated Image" style="display:none;"> <!-- Image display -->
+        </div>
+        <h5><i>Please note: As with all AI-powered applications, outputs should be reviewed for accuracy and appropriateness.</i></h5>
+    </div>
+    <script>
+        function callApi() {
+            var apiGatewayUrl = document.getElementById('apiGatewayUrl').value;
+            var content = document.getElementById('content').value;
+            var payload = {
+                text: content
+            };
+
+            document.getElementById('statusMsg').textContent = 'Generating image...';
+            //startCountdown(60); // Start a 60-second countdown
+            document.getElementById('outputImage').style.display = 'none'; // Hide the image
+
+            fetch(apiGatewayUrl, {
+                method: 'POST',
+                headers: {
+                    'origin': 'example.com'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                return response.json()
+            })
+            .then (data => {
+                if (data.includes("generated")) {
+                   // startCountdown(60)
+                    setTimeout(function() {
+                        getImage(apiGatewayUrl);
+                    }, 60000); 
+                } else {
+                    document.getElementById('statusMsg').textContent = data; }
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                document.getElementById('statusMsg').textContent = 'An error occurred: ' + error.message;
+            });
+        }
+
+        function getImage(apiGatewayUrl) {
+                fetch(`${apiGatewayUrl}`, {
+                    method: 'GET',
+                    headers: {
+                    'origin': 'example.com'
+                },
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.text(); // Use text() instead of json(), as the response might be a direct URL
+                })
+                .then(data => {
+                    if (data.startsWith("https://")) {
+                        // Direct URL
+                        document.getElementById('outputImage').src = data;
+                        document.getElementById('outputImage').style.display = 'block';
+                        document.getElementById('statusMsg').textContent = '';
+                    } else {
+                        // Try parsing as JSON
+                        try {
+                            var jsonData = JSON.parse(data);
+                            if (jsonData.cloudFrontUrl) {
+                                document.getElementById('outputImage').src = jsonData.cloudFrontUrl;
+                                document.getElementById('outputImage').style.display = 'block';
+                                document.getElementById('statusMsg').textContent = '';
+                            } else {
+                                throw new Error('CloudFront URL not found in response');
+                            }
+                        } catch (error) {
+                            throw new Error('Error parsing JSON response');
+                        }
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error:', error);
+                    document.getElementById('statusMsg').textContent = 'An error occurred: ' + error.message;
+                    document.getElementById('outputImage').style.display = 'none';
+                });
+            } 
+
+
+        function startCountdown(duration) {
+            var timer = duration, minutes, seconds;
+            var countdown = setInterval(function () {
+                minutes = parseInt(timer / 60, 10);
+                seconds = parseInt(timer % 60, 10);
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                document.getElementById('timer').textContent = minutes + ":" + seconds;
+
+                if (--timer < 0) {
+                    clearInterval(countdown);
+                    document.getElementById('timer').textContent = '';
+                }
+            }, 1000);
+        }
+
+        function checkToxicContent() {
+            var apiGatewayUrl = document.getElementById('apiGatewayUrl').value;
+            apiGatewayUrl = apiGatewayUrl.concat('checkToxicity');
+            var content = document.getElementById('content').value;
+            var payload = {
+                text: content
+            };
+
+            document.getElementById('statusMsg').textContent = 'Checking toxicity of the content...';
+            document.getElementById('outputImage').style.display = 'none'; // Hide the image
+
+            fetch(apiGatewayUrl, {
+                method: 'POST',
+                headers: {
+                    'origin': 'example.com'
+                },
+                body: JSON.stringify(payload)
+            })
+           .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json(); 
+            })
+            .then (data => {
+                document.getElementById('statusMsg').textContent = 'Prompt contains ' + JSON.stringify(data["detected_labels"]);
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                document.getElementById('statusMsg').textContent = 'An error occurred: ' + error.message;
+            });
+        }
+
+        function moderateContent() {
+            var apiGatewayUrl = document.getElementById('apiGatewayUrl').value;
+            apiGatewayUrl = apiGatewayUrl.concat('moderateContent');
+            var content = document.getElementById('content').value;
+            var payload = {
+                text: content
+            };
+
+            document.getElementById('statusMsg').textContent = 'Generating image...';
+            //startCountdown(60); // Start a 60-second countdown
+            document.getElementById('outputImage').style.display = 'none'; // Hide the image
+
+            fetch(apiGatewayUrl, {
+                method: 'POST',
+                headers: {
+                    'origin': 'example.com'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => {
+                return response.json()
+            })
+            .then (data => {
+                if (data.includes("generated")) {
+                    //startCountdown(60)
+                    setTimeout(function() {
+                        getImage(apiGatewayUrl);
+                    }, 60000); 
+                } else {
+                    document.getElementById('statusMsg').textContent =  data; }
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                document.getElementById('statusMsg').textContent = 'An error occurred: ' + error.message;
+            });
+        }
+
+</script>
+</body>
+</html>
