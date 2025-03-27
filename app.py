@@ -42,6 +42,5 @@ cf_stack = CloudfrontStack(app, "CloudfrontStack", env=env)
 
 apigw_stack = ApiGatewayStack(app, "ApiGatewayStack", env=env)
 apigw_stack.add_dependency(cf_stack)
-apigw_stack.add_dependency(inference_stack)
 
 app.synth()

@@ -14,6 +14,9 @@
             margin: auto;
             overflow: hidden;
         }
+        .outimg {
+            margin: auto; 
+        }
         #apiForm, #response {
             background: #fff;
             margin: 20px 0;
@@ -45,7 +48,7 @@
             max-width: 100%;
             border: 1px solid #ddd;
             margin-top: 20px;
-            text-align: center;
+            margin: auto;
         }
         h2, h5 {
             text-align: center;
@@ -68,7 +71,9 @@
             <label>Output:</label>
             <p id="statusMsg">Waiting for input...</p> <!-- Status message paragraph -->
             <!--<p id="timer">00:00</p>-->
+        <div class="outimg">
             <img id="outputImage" alt="Generated Image" style="display:none;"> <!-- Image display -->
+        </div>
         </div>
         <h5><i>Please note: As with all AI-powered applications, outputs should be reviewed for accuracy and appropriateness.</i></h5>
     </div>
