@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import os
 import boto3
 
 import aws_cdk as cdk
@@ -19,7 +18,7 @@ SCOPE = 'inference'
 REGION = boto3.Session().region_name
 INSTANCE_TYPE = 'ml.g5.4xlarge'
 
-env=cdk.Environment(account='008543762315', region=REGION)
+env=cdk.Environment(account=cdk.Aws.ACCOUNT_ID, region=REGION)
 
 now = datetime.now()
 dt_string = now.strftime("%d-%m-%Y-%H-%M-%S")
