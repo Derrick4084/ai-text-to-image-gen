@@ -91,13 +91,13 @@
         </div>
         <div id="response">
             <label>Output:</label>
-            <input type="text" id="fileName" placeholder="Enter file name" value="generated-image">
+            <!-- <input type="text" id="fileName" placeholder="Enter file name" value="generated-image"> -->
             <button id="download" style="display: none;" onclick="DownLoadImage()">Download</button>
-            <p id="statusMsg">Waiting for input...</p> <!-- Status message paragraph -->
-            <!--<p id="timer">00:00</p>-->
-        <div class="outimg">
-            <img id="outputImage" alt="Generated Image" style="display:none;"> <!-- Image display -->
-        </div>
+            <p id="statusMsg" style="margin: auto;">Waiting for input...</p> <!-- Status message paragraph -->
+            <div class="outimg">
+                <img id="outputImage" alt="Generated Image" style="display:none;"> <!-- Image display -->
+            </div>
+            <!--<p id="timer">00:00</p>-->     
         </div>
         <h5><i>Please note: As with all AI-powered applications, outputs should be reviewed for accuracy and appropriateness.</i></h5>
     </div>
@@ -274,11 +274,31 @@
             });
         }
 
+        function formatDate() {
+            var d = new Date();
+            var date = d.getDate();
+            var month = d.getMonth() + 1; // Months are zero-based
+            var year = d.getFullYear();
+            var hours = d.getHours();
+            var minutes = d.getMinutes();
+            var seconds = d.getSeconds();
+            // Add leading zeros if needed
+            date = date < 10 ? '0' + date : date;
+            month = month < 10 ? '0' + month : month;
+            hours = hours < 10 ? '0' + hours : hours;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+
+            // return date + '-' + month + '-' + year + ' ' + hours + ':' + minutes;
+            return date + month + year + hours + minutes + seconds;
+            
+        }
+
         function DownLoadImage() {
             const image = document.getElementById('outputImage');
             if (image && image.src) {
                 const anchor = document.createElement('a');
                 anchor.href = image.src;
+                let fileName = formatDate()
                 anchor.download = fileName + '.png';
                 document.body.appendChild(anchor);
                 anchor.click();
