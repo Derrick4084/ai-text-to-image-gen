@@ -15,7 +15,16 @@
             overflow: hidden;
         }
         .outimg {
+            text-align: center;
             margin: auto; 
+        }
+        button {
+            padding: 10px 20px;
+            background: #009578;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer; 
         }
         #apiForm, #response {
             background: #d36767;
@@ -24,7 +33,18 @@
             border: 1px solid #faf1f1;
             border-radius: 5px;
         }
-        #apiForm label, #response label {
+        #response label {
+            float: relative;
+        }
+        #response::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+        #download{
+            float: right;
+        }
+        #apiForm label {
             display: block;
             margin-bottom: 5px;
         }
@@ -49,6 +69,8 @@
             border: 1px solid #ddd;
             margin-top: 20px;
             margin: auto;
+            margin-left: auto;
+            margin-right: auto;
         }
         h2, h5 {
             text-align: center;
@@ -69,6 +91,8 @@
         </div>
         <div id="response">
             <label>Output:</label>
+            <input type="text" id="fileName" placeholder="Enter file name" value="generated-image">
+            <button id="download" style="display: none;" onclick="DownLoadImage()">Download</button>
             <p id="statusMsg">Waiting for input...</p> <!-- Status message paragraph -->
             <!--<p id="timer">00:00</p>-->
         <div class="outimg">
@@ -86,6 +110,7 @@
             };
 
             document.getElementById('statusMsg').textContent = 'Generating image...';
+            document.getElementById('download').style.display = 'none';
             //startCountdown(60); // Start a 60-second countdown
             document.getElementById('outputImage').style.display = 'none'; // Hide the image
 
@@ -132,6 +157,7 @@
                         // Direct URL
                         document.getElementById('outputImage').src = data;
                         document.getElementById('outputImage').style.display = 'block';
+                        document.getElementById('download').style.display = 'block';
                         document.getElementById('statusMsg').textContent = '';
                     } else {
                         // Try parsing as JSON
@@ -153,6 +179,7 @@
                     console.error('Error:', error);
                     document.getElementById('statusMsg').textContent = 'An error occurred: ' + error.message;
                     document.getElementById('outputImage').style.display = 'none';
+                    document.getElementById('download').style.display = 'none';
                 });
             } 
 
@@ -185,6 +212,7 @@
 
             document.getElementById('statusMsg').textContent = 'Checking toxicity of the content...';
             document.getElementById('outputImage').style.display = 'none'; // Hide the image
+            document.getElementById('download').style.display = 'none';
 
             fetch(apiGatewayUrl, {
                 method: 'POST',
@@ -219,6 +247,7 @@
             document.getElementById('statusMsg').textContent = 'Generating image...';
             //startCountdown(60); // Start a 60-second countdown
             document.getElementById('outputImage').style.display = 'none'; // Hide the image
+            document.getElementById('download').style.display = 'none';
 
             fetch(apiGatewayUrl, {
                 method: 'POST',
@@ -244,6 +273,18 @@
                 document.getElementById('statusMsg').textContent = 'An error occurred: ' + error.message;
             });
         }
+
+        function DownLoadImage() {
+            const image = document.getElementById('outputImage');
+            if (image && image.src) {
+                const anchor = document.createElement('a');
+                anchor.href = image.src;
+                anchor.download = fileName + '.png';
+                document.body.appendChild(anchor);
+                anchor.click();
+                document.body.removeChild(anchor);
+            }
+       }
 
 </script>
 </body>

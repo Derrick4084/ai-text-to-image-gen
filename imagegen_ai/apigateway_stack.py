@@ -246,7 +246,7 @@ class ApiGatewayStack(Stack):
         )
 
         CfnOutput(self, "ApiGateWayURL", 
-                  value=api_gateway.url,
+                  value=f"{api_gateway.url}classifier/",
                   export_name="ApiGateWayURL")
         
         
