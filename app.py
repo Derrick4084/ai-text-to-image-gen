@@ -27,7 +27,9 @@ TXT2IMG_MODEL_INFO["model_name"] = MODEL_NAME
 
 app = cdk.App()
 
-endpoint_stack = Txt2ImgEndpointStack(app, "Txt2ImgEndpointStack", modelinfo=TXT2IMG_MODEL_INFO, env=env)
+endpoint_stack = Txt2ImgEndpointStack(app, "Txt2ImgEndpointStack", 
+        modelinfo=TXT2IMG_MODEL_INFO, 
+        env=env)
 
 cf_stack = CloudfrontStack(app, "CloudfrontStack", env=env)
 

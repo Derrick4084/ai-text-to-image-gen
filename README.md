@@ -1,21 +1,74 @@
+# Text-to-Image Generator
 
-# Text-to-Image project!
+A simple text-to-image application powered by the **Stability AI Stable Diffusion v2 FP16** model.
 
-model: model-txt2img-stabilityai-stable-diffusion-v2-fp16
+## Model
 
-# Setup
+```
+model-txt2img-stabilityai-stable-diffusion-v2-fp16
+```
 
-1. cdk deploy GenerativeAiTxt2ImgEndpointStack
+## Deployment
 
-2. cdk deploy CloudfrontStack
+Deploy the AWS infrastructure in the following order:
 
-3. cdk deploy ApiGatewayStack
+### 1. Deploy the Generative AI Endpoint
 
-4. Paste the cloudfront url in your browser
+```bash
+cdk deploy GenerativeAiTxt2ImgEndpointStack
+```
 
-5. Paste apigateway url into the webpage
-   example: https://<api gateway url>/classifier/
+### 2. Deploy CloudFront
 
-6. Add your prompt in the text box
+```bash
+cdk deploy CloudfrontStack
+```
 
-7. If your prompt is toxic it will not create the image
+### 3. Deploy the API Gateway
+
+```bash
+cdk deploy ApiGatewayStack
+```
+
+## Running the Application
+
+1. After deployment, open the **CloudFront URL** in your web browser.
+2. Copy the **API Gateway URL** from the deployment output.
+3. Paste the API Gateway URL into the application when prompted.
+
+Example:
+
+```text
+https://<api-gateway-url>/classifier/
+```
+
+4. Enter a text prompt describing the image you would like to generate.
+5. Submit the prompt to generate your image.
+
+## Content Moderation
+
+The application performs prompt moderation before generating images.
+
+* Safe prompts are forwarded to the image generation model.
+* Toxic or unsafe prompts are rejected, and no image will be generated.
+
+This helps prevent the creation of harmful or inappropriate content.
+
+## Architecture
+
+* **CloudFront** – Hosts and serves the web application.
+* **API Gateway** – Exposes the backend API.
+* **Generative AI Endpoint** – Hosts the Stability AI text-to-image model.
+* **Comprehend** – Checks the prompt for toxic language before sending to model
+* **Rekognition** – Checks for inappropriate images, if so image deleted.
+* **Stable Diffusion v2 FP16** – Generates images from text prompts.
+
+## Example Workflow
+
+1. Deploy all CDK stacks.
+2. Open the CloudFront URL.
+3. Enter the API Gateway endpoint.
+4. Type an image prompt.
+5. Generate your image.
+6. If the prompt violates the moderation policy, image generation is blocked.
+
